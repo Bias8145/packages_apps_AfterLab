@@ -70,6 +70,21 @@
               android:defaultValue="false"
               settings:layout="@layout/afterlab_card_preference_top" />
 
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="miscellaneous_spoofing_category"
+        android:title="@string/miscellaneous_spoofing_category">
+
+        <Preference
+            android:key="spoofing"
+            android:title="@string/spoofing_title"
+            android:summary="@string/spoofing_title_summary"
+            settings:layout="@layout/afterlab_card_preference_single"
+            android:fragment="com.afterlife.afterlab.fragments.Spoof" />
+
+    </PreferenceCategory>
+
            <!-- Window Ignore Secure -->
            <com.afterlife.support.preference.SecureSettingSwitchPreference
               android:key="window_ignore_secure"
