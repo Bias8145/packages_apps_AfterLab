@@ -16,9 +16,11 @@
 package com.afterlife.afterlab.fragments;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog; 
 import android.content.Context;
 import android.content.ContentResolver;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -31,7 +33,6 @@ import android.provider.Settings;
 import androidx.preference.Preference;
 
 import com.android.internal.logging.nano.MetricsProto;
-import com.android.internal.util.afterlife.SystemRestartUtils;
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
@@ -238,9 +239,27 @@ public class Spoof extends SettingsPreferenceFragment implements Preference.OnPr
                 });
             }
             mHandler.postDelayed(() -> {
-                SystemRestartUtils.showSystemRestartDialog(getContext());
+                showSystemRestartDialog(getContext());
             }, 1250);
         }).start();
+    }
+
+    private void showSystemRestartDialog(Context context) {
+        new AlertDialog.Builder(context)
+                .setTitle(com.android.internal.R.string.systemui_restart_title)
+                .setMessage(com.android.internal.R.string.systemui_restart_message)
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int id) {
+                        try {
+                            ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+                            am.killBackgroundProcesses("com.android.systemui");
+                        } catch (Exception e) {
+                            Log.e(TAG, "Failed to restart SystemUI", e);
+                        }
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void loadPifJson(Uri uri) {
@@ -261,7 +280,7 @@ public class Spoof extends SettingsPreferenceFragment implements Preference.OnPr
             Log.e(TAG, "Error reading PIF JSON or setting properties", e);
         }
         mHandler.postDelayed(() -> {
-            SystemRestartUtils.showSystemRestartDialog(getContext());
+            showSystemRestartDialog(getContext());
         }, 1250);
     }
 
@@ -292,7 +311,7 @@ public class Spoof extends SettingsPreferenceFragment implements Preference.OnPr
             Log.e(TAG, "Error reading Game Props JSON or setting properties", e);
         }
         mHandler.postDelayed(() -> {
-            SystemRestartUtils.showSystemRestartDialog(getContext());
+            showSystemRestartDialog(getContext());
         }, 1250);
     }
 
@@ -318,7 +337,7 @@ public class Spoof extends SettingsPreferenceFragment implements Preference.OnPr
             || preference == mGoogleSpoof
             || preference == mGphotosSpoof
             || preference == mGamePropsSpoof) {
-            SystemRestartUtils.showSystemRestartDialog(getContext());
+            showSystemRestartDialog(getContext());
             return true;
         }
         return false;
